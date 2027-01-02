@@ -1,4 +1,4 @@
-const CACHE_NAME = 'erp-offline-cache-v3';
+const CACHE_NAME = 'erp-offline-cache-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
