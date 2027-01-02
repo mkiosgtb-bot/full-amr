@@ -2,8 +2,8 @@
 // 1. الإعدادات الأساسية والبيانات ونظام الدخول
 // ==========================================
 let COMPANY_INFO = JSON.parse(localStorage.getItem('erp_company_info')) || {
-    name: "مكتبه حمدى",
-    owner: "ا/حمدى",
+    name: "محل الشرقاوي",
+    owner: "نبيل الشرقاوي",
     phone: "01110185200 / 01009182214"
 };
 
@@ -1643,7 +1643,7 @@ function generateSingleStickerHtml(code, itemName, itemPrice) {
     const footSize = Math.max(11, parseFloat(s.footerFontSize) || 11.5);
 
     return '<div class="single-barcode-sticker" style="font-family:Tahoma, Arial, sans-serif; color:#000; background:#fff; overflow:hidden;">' +
-        (s.showCompany ? '<div style="font-size:' + compSize + 'px; font-weight:900; line-height:1.1; white-space:nowrap; width:100%; text-align:center;">' + COMPANY_INFO.name + '</div>' : '') +
+        (s.showCompany ? '<div style="font-size:' + compSize + 'px; font-weight:900; line-height:1.1; white-space:nowrap; width:100%; text-align:center;">' +  COMPANY_INFO.name  + '</div>' : '') +
         (s.showName ? '<div style="font-size:' + nameSize + 'px; font-weight:900; line-height:1.15; margin:0.5mm 0; white-space:nowrap; width:100%; text-align:center;">' + itemName + '</div>' : '') +
         '<div style="width:100%; text-align:center; line-height:0;"><img src="' + imgSrc + '" style="display:inline-block; width:' + barWidthPct + '% !important; height:' + barHeightPx + 'px !important; object-fit:fill !important;"></div>' +
         (footerParts.length > 0 ? '<div style="font-size:' + footSize + 'px; font-weight:900; line-height:1.1; margin-top:0.5mm; width:100%; text-align:center; letter-spacing:0.5px;">' + footerParts.join(' | ') + '</div>' : '') +
@@ -3835,4 +3835,31 @@ if (currentUserRole) {
         window.renderStocktakingBody(false);
         alert('✅ تم اعتماد وتسوية الزيادة والنقص لـ (' + changed + ') صنف بنجاح!');
     };
+})();
+
+// =========================================================================
+// تحديث اسم المحل في شاشة الدخول الخارجية تلقائياً (مع إبقاء ELJOKER PRO ثابتة)
+// =========================================================================
+(function syncOuterCompanyName() {
+    function applyOuterName() {
+        const savedInfo = JSON.parse(localStorage.getItem('erp_company_info'));
+        const shopName = (savedInfo && savedInfo.name) ? savedInfo.name : COMPANY_INFO.name;
+
+        const loginCompanyEl = document.getElementById('loginCompanyTitle');
+        if (loginCompanyEl) {
+            loginCompanyEl.innerText = shopName;
+        }
+    }
+
+    // 1. تنفيذ التحديث فوراً لحظة فتح البرنامج وقبل تسجيل الدخول
+    applyOuterName();
+
+    // 2. ربط التحديث بزر الحفظ في الإعدادات ليتغير في الخارج فوراً عند التعديل
+    const originalSaveSettings = window.saveSystemSettings;
+    if (typeof originalSaveSettings === 'function') {
+        window.saveSystemSettings = function() {
+            originalSaveSettings.apply(this, arguments);
+            applyOuterName();
+        };
+    }
 })();
